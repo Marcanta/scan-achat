@@ -14,18 +14,35 @@ Petite application web (PWA) pour scanner ses articles en magasin avec l'apparei
 - Annulation après suppression d'un article ou après « Vider le panier ».
 - Fonctionne hors ligne une fois chargée (service worker), sauf la recherche des noms.
 
-## Installation
+## Installation avec Docker + SWAG
 
-Ce sont uniquement des fichiers statiques : copiez le dossier tel quel sur n'importe quel serveur web.
+L'image est un simple nginx qui sert les fichiers statiques sur le port 80.
 
-**La caméra exige HTTPS** (ou `localhost`). Le serveur doit servir les fichiers `.wasm` avec le type `application/wasm` (c'est le cas par défaut avec nginx, Caddy et Apache récents).
+1. Sur le serveur, récupérer le code et construire l'image :
+   ```sh
+   git clone https://github.com/Marcanta/scan-achat.git
+   cd scan-achat
+   ```
+2. Dans `docker-compose.yml`, remplacer `swag_default` par le réseau Docker de votre conteneur SWAG
+   (`docker inspect swag --format '{{json .NetworkSettings.Networks}}'`).
+3. Lancer :
+   ```sh
+   docker compose up -d --build
+   ```
+4. Copier `swag/scan-achat.subdomain.conf` dans `swag/config/nginx/proxy-confs/`.
+5. Ajouter `scan-achat` à la variable `SUBDOMAINS` de SWAG (inutile avec un certificat wildcard),
+   créer l'entrée DNS `scan-achat.votre-domaine`, puis redémarrer SWAG : `docker restart swag`.
+6. Ouvrir `https://scan-achat.votre-domaine` sur le téléphone.
 
-Test local sur l'ordinateur :
+Mise à jour : `git pull && docker compose up -d --build`.
 
+Sans docker compose :
 ```sh
-python3 -m http.server 8080
-# puis ouvrir http://localhost:8080
+docker build -t scan-achat .
+docker run -d --name scan-achat --network swag_default --restart unless-stopped scan-achat
 ```
+
+**La caméra exige HTTPS** : c'est SWAG qui s'en charge. Pour tester en local sans HTTPS : `docker run --rm -p 8080:80 scan-achat` puis `http://localhost:8080` (la caméra fonctionne sur `localhost`).
 
 ## Détails techniques
 

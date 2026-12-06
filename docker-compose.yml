@@ -1,0 +1,16 @@
+# Put this container on the same Docker network as SWAG.
+# Change "swag_default" below to the network your SWAG container uses
+# (see: docker inspect swag --format '{{json .NetworkSettings.Networks}}').
+services:
+  scan-achat:
+    build: .
+    image: scan-achat:latest
+    container_name: scan-achat   # SWAG finds the app by this name
+    restart: unless-stopped
+    networks:
+      - swag
+
+networks:
+  swag:
+    name: swag_default
+    external: true
