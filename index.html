@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#0f7b4b">
+  <meta name="description" content="Scannez vos articles en magasin et suivez le total de votre panier.">
+  <title>Scan'achat</title>
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="icons/icon-192.png">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">Scan'achat</div>
+    <div class="total-box" aria-live="polite">
+      <span class="total-label">Total</span>
+      <span id="total" class="total">0,00 €</span>
+      <span id="count" class="count">0 article</span>
+    </div>
+  </header>
+
+  <main>
+    <section id="scanner" class="scanner" hidden>
+      <video id="video" playsinline muted autoplay></video>
+      <div class="reticle" aria-hidden="true"><div class="laser"></div></div>
+      <div class="scanner-actions">
+        <button id="torch-btn" class="btn ghost" type="button" hidden>💡 Lampe</button>
+        <button id="stop-btn" class="btn ghost" type="button">Fermer</button>
+      </div>
+      <p id="scan-hint" class="scan-hint">Visez le code-barres</p>
+    </section>
+
+    <div class="actions">
+      <button id="scan-btn" class="btn primary big" type="button">📷 Scanner un article</button>
+      <div class="actions-row">
+        <button id="manual-btn" class="btn" type="button">⌨️ Saisir un code</button>
+        <button id="free-btn" class="btn" type="button">➕ Sans code</button>
+      </div>
+    </div>
+
+    <section class="basket">
+      <h2>Mon panier</h2>
+      <p id="empty" class="empty">Votre panier est vide. Scannez un premier article.</p>
+      <ul id="list" class="list"></ul>
+      <button id="clear-btn" class="btn danger-outline" type="button" hidden>Vider le panier</button>
+    </section>
+  </main>
+
+  <!-- Code entry -->
+  <dialog id="code-dialog" class="sheet">
+    <form id="code-form" method="dialog">
+      <h3>Saisir un code-barres</h3>
+      <input id="code-input" name="code" inputmode="numeric" pattern="[0-9]{6,14}" autocomplete="off" placeholder="ex. 3017620422003" required>
+      <p id="code-error" class="error" hidden></p>
+      <div class="sheet-actions">
+        <button type="button" class="btn" data-close>Annuler</button>
+        <button type="submit" class="btn primary">Rechercher</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- Item editor -->
+  <dialog id="item-dialog" class="sheet">
+    <form id="item-form" method="dialog">
+      <div class="product-head">
+        <img id="item-img" alt="" hidden>
+        <div>
+          <div id="item-code" class="muted small"></div>
+          <div id="item-info" class="muted small"></div>
+          <div id="item-status" class="muted small"></div>
+        </div>
+      </div>
+      <label>Nom du produit
+        <input id="item-name" autocomplete="off" placeholder="Nom du produit">
+      </label>
+      <div class="row">
+        <label class="grow">Prix unitaire (€)
+          <input id="item-price" inputmode="decimal" autocomplete="off" placeholder="0,00">
+        </label>
+        <div class="qty">
+          <span>Quantité</span>
+          <div class="stepper">
+            <button type="button" id="qty-minus" aria-label="Moins">−</button>
+            <input id="item-qty" inputmode="numeric" value="1" aria-label="Quantité">
+            <button type="button" id="qty-plus" aria-label="Plus">+</button>
+          </div>
+        </div>
+      </div>
+      <p id="item-price-hint" class="muted small"></p>
+      <p id="item-line" class="line-total"></p>
+      <p id="item-error" class="error" hidden></p>
+      <div class="sheet-actions">
+        <button type="button" id="item-delete" class="btn danger-outline" hidden>Retirer</button>
+        <button type="button" class="btn" data-close>Annuler</button>
+        <button type="submit" id="item-save" class="btn primary">Ajouter</button>
+      </div>
+    </form>
+  </dialog>
+
+  <div id="toast" class="toast" role="status" hidden></div>
+
+  <script type="module" src="app.js"></script>
+</body>
+</html>
